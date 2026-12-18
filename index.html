@@ -47,7 +47,7 @@ button:hover{background:#1d4ed8}.stop{background:#dc2626;width:auto;padding:7px 
 const API="https://szwmpocflkdvjljebzcg.supabase.co/functions/v1/societe-api";
 const $=id=>document.getElementById(id);let MSGS=[];
 async function api(p,m,b){const r=await fetch(API+p,{method:m||"GET",headers:{"Content-Type":"application/json","x-admin-token":$("tok").value},body:b?JSON.stringify(b):undefined});return{s:r.status,d:await r.json().catch(()=>({}))}}
-function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#93c5fd;font-weight:700">📎 Ouvrir le fichier</a>')}
 function when(x){const d=new Date(x);return isNaN(d)?"":d.toLocaleString("fr-FR")}
 function show(w){$("chat").style.display=w==="chat"?"":"none";$("res").style.display=w==="res"?"":"none";$("tabchat").className=w==="chat"?"on":"";$("tabres").className=w==="res"?"on":""}
 async function load(){if(!$("tok").value)return;
