@@ -47,7 +47,7 @@ button:hover{background:#1d4ed8}.stop{background:#dc2626;width:auto;padding:7px 
 const API="https://szwmpocflkdvjljebzcg.supabase.co/functions/v1/societe-api";
 const $=id=>document.getElementById(id);let MSGS=[];
 async function api(p,m,b){const r=await fetch(API+p,{method:m||"GET",headers:{"Content-Type":"application/json","x-admin-token":$("tok").value},body:b?JSON.stringify(b):undefined});return{s:r.status,d:await r.json().catch(()=>({}))}}
-function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#93c5fd;font-weight:700">📎 Ouvrir le fichier</a>')}
+function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#93c5fd;font-weight:700">📎 Ouvrir le fichier</a>'+(/\.(webp|png|jpg|jpeg|gif)(\?|$)/i.test('$1')?'<br><a href="$1" target="_blank"><img src="$1" style="max-width:320px;border-radius:10px;margin-top:6px"></a>':/\.(mp4|webm|mov)(\?|$)/i.test('$1')?'<br><video src="$1" controls style="max-width:420px;border-radius:10px;margin-top:6px"></video>':'')}
 function when(x){const d=new Date(x);return isNaN(d)?"":d.toLocaleString("fr-FR")}
 function show(w){$("chat").style.display=w==="chat"?"":"none";$("res").style.display=w==="res"?"":"none";$("tabchat").className=w==="chat"?"on":"";$("tabres").className=w==="res"?"on":""}
 async function load(){if(!$("tok").value)return;
@@ -61,8 +61,7 @@ async function load(){if(!$("tok").value)return;
  $("to").innerHTML=agents.filter(x=>x.active).map(x=>`<option>${esc(x.name)}</option>`).join("");
  $("chat").innerHTML=MSGS.map(x=>`<div class="bubble ${x.from_name==="Yassine"?"me":"them"}"><div class="meta">#${x.id} · ${esc(x.from_name)} → ${esc(x.to_name)} · ${esc(x.task_id||"")} · ${when(x.created_at)}</div>${esc(x.text)}</div>`).join("")||"Discussion vide.";
  const tasks={};MSGS.forEach(x=>{if(x.task_id)tasks[x.task_id]=(tasks[x.task_id]||[]).concat(x)});
- $("res").innerHTML=Object.entries(tasks).map(([t,xs])=>{const last=xs[xs.length-1];return `<div class="agent"><b>📁 ${esc(t)}</b> · ${xs.length} message(s)
- <div class="role">Dernier : ${esc(last.from_name)} → ${esc(last.to_name)} · ${when(last.created_at)}</div><div>${esc(String(last.text).slice(0,300))}…</div></div>`}).join("")||"Aucun projet.";
+ $("res").innerHTML=Object.entries(tasks).map(([t,xs])=>`<div class="agent"><b>📁 ${esc(t)}</b> · ${xs.length} message(s)</div>`+xs.map(x=>`<div class="bubble them"><div class="meta">#${x.id} · ${esc(x.from_name)} → ${esc(x.to_name)} · ${when(x.created_at)}</div>${esc(x.text)}</div>`).join("")).join("")||"Aucun projet.";
 }
 async function createAgent(){const r=await api("/admin/agents","POST",{name:$("an").value.trim(),role:$("ar").value.trim()});
  if(r.s===201){$("keyout").innerHTML=`<div class="keybox"><b>🔑 Clé API de ${esc(r.d.agent)} — une seule fois :</b><br><code id="thekey">${esc(r.d.apiKey)}</code>
