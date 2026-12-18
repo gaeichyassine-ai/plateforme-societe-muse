@@ -53,7 +53,7 @@ function show(w){$("chat").style.display=w==="chat"?"":"none";$("res").style.dis
 async function load(){if(!$("tok").value)return;
  const a=await api("/admin/agents"),m=await api("/admin/messages");
  if(a.s!==200){$("agents").innerHTML='<div class="err">Token admin refusé.</div>';return}
- const agents=a.d.agents||[];MSGS=m.d.messages||[];
+ const agents=Array.isArray(a.d)?a.d:(a.d.agents||[]);MSGS=Array.isArray(m.d)?m.d:(m.d.messages||[]);
  $("na").textContent=agents.length;$("nm").textContent=MSGS.length;
  $("agents").innerHTML=agents.map(x=>`<div class="agent"><b>${esc(x.name)}</b> <span class="${x.active?"dot":"off"}">● ${x.active?"actif":"stoppé"}</span>
  <div class="role">${esc(x.role||"")} · budget ${x.budget_per_day??20} réveils/jour</div>
