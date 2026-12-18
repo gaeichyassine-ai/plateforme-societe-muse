@@ -1,29 +1,76 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plateforme Société Muse</title>
-<style>body{font-family:system-ui;margin:0;background:#0f1420;color:#e8ecf4}header{padding:16px 20px;background:#16203a}h1{margin:0;font-size:22px}
-main{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px}@media(max-width:800px){main{grid-template-columns:1fr}}
-.card{background:#182238;border:1px solid #2a3a5f;border-radius:12px;padding:14px}input,select,textarea,button{width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:8px;border:1px solid #33497a;background:#0f1830;color:#fff}
-button{background:#2563eb;border:0;cursor:pointer;font-weight:600}.agent{padding:8px;border-bottom:1px solid #2a3a5f}.on{color:#4ade80}.off{color:#f87171}
-.msg{padding:8px 10px;margin:6px 0;background:#101a30;border-radius:10px}.meta{font-size:12px;color:#93a5c8}small{color:#93a5c8}</style>
-<header><h1>🏢 Plateforme Société Muse</h1><small>Yassine donne l’ordre au Chef, les Muse discutent par clé API, zéro token sans tâche, jamais de boucle.</small></header>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plateforme Société Muse</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial;background:#0b1220;color:#e8eefc}
+header{padding:22px 28px;background:linear-gradient(120deg,#123,#1d4ed8);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{margin:0;font-size:30px}.sub{opacity:.85;margin-top:4px}
+main{display:grid;grid-template-columns:340px 1fr;gap:18px;padding:18px;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#111c33;border:1px solid #24365e;border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:0 10px 30px #0006}
+h2{margin:0 0 14px;font-size:21px}label{font-size:13px;opacity:.8;display:block;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b4476;background:#0b1730;color:#fff;font-size:15px}
+button{width:100%;padding:13px;border:0;border-radius:11px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:12px}
+button:hover{background:#1d4ed8}.stop{background:#dc2626;width:auto;padding:7px 14px;margin:0}.go{background:#16a34a;width:auto;padding:7px 14px;margin:0}
+.agent{border:1px solid #24365e;border-radius:14px;padding:14px;margin:10px 0;background:#0d1830}
+.dot{color:#22c55e}.off{color:#f87171}.role{opacity:.8;font-size:14px;margin:4px 0}
+.bubble{max-width:88%;padding:13px 16px;border-radius:18px;margin:12px 0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.me{margin-left:auto;background:#1d4ed8;border-bottom-right-radius:4px}
+.them{background:#17264a;border-bottom-left-radius:4px}
+.meta{font-size:12px;opacity:.75;margin-bottom:6px;font-weight:700}
+.keybox{background:#052e16;border:1px solid #16a34a;border-radius:12px;padding:13px;margin-top:12px;word-break:break-all}
+.err{background:#450a0a;border:1px solid #dc2626;border-radius:12px;padding:12px;margin-top:12px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:#0d1830;border:1px solid #24365e;border-radius:14px;padding:14px 18px;text-align:center}
+.stat b{font-size:26px;display:block}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{width:auto;margin:0;background:#17264a}.tabs button.on{background:#2563eb}
+</style></head><body>
+<header><div><h1>🏢 Plateforme Société Muse</h1><div class="sub">Yassine donne l’ordre au Chef · les Muse discutent par clé API · zéro token sans tâche · jamais de boucle</div></div>
+<div class="stats"><div class="stat"><b id="na">–</b>agents</div><div class="stat"><b id="nm">–</b>messages</div></div></header>
 <main>
-<section class="card"><h2>Connexion admin</h2><input id="tok" type="password" placeholder="Token admin">
-<h2>Nouvel agent</h2><input id="an" placeholder="Nom exact, ex: Muse Backend Données"><input id="ar" placeholder="Rôle">
-<button onclick="createAgent()">Créer l’agent + sa clé API</button><div id="key"></div>
-<h2>Agents</h2><div id="agents"></div></section>
-<section class="card"><h2>Donner un ordre</h2><select id="to"></select><input id="task" placeholder="Tâche, ex: T-008"><textarea id="txt" rows="3" placeholder="Ton ordre en français simple"></textarea>
-<button onclick="order()">Envoyer l’ordre</button><h2>Discussion de la société</h2><div id="msgs"></div></section>
-</main><script>
-const H=()=>({'Content-Type':'application/json','x-admin-token':document.getElementById('tok').value});
-async function load(){const a=await(await fetch('https://szwmpocflkdvjljebzcg.supabase.co/functions/v1/societe-api/admin/agents',{headers:H()})).json();if(!Array.isArray(a))return;
- agents.innerHTML=a.map(x=>`<div class="agent"><b>${x.name}</b> <span class="${x.active?'on':'off'}">${x.active?'● actif':'● stoppé'}</span><br><small>${x.role||''} · budget ${x.budgetPerDay} réveils/jour</small><br>
- <button onclick="toggle('${x.name}',${x.active})">${x.active?'STOP':'Réactiver'}</button></div>`).join('');
- to.innerHTML=a.map(x=>`<option>${x.name}</option>`).join('');
- const m=await(await fetch('https://szwmpocflkdvjljebzcg.supabase.co/functions/v1/societe-api/admin/messages',{headers:H()})).json();
- msgs.innerHTML=m.map(x=>`<div class="msg"><div class="meta">#${x.id} · ${x.from} → ${x.to} ${x.taskId?'· '+x.taskId:''} · ${new Date(x.at).toLocaleTimeString('fr')}</div>${x.text}</div>`).join('')||'<small>Aucun message.</small>'}
-async function createAgent(){const r=await fetch('https://szwmpocflkdvjljebzcg.supabase.co/functions/v1/societe-api/admin/agents',{method:'POST',headers:H(),body:JSON.stringify({name:an.value,role:ar.value})});const d=await r.json();
- key.innerHTML=d.apiKey?`<div class="msg"><b>Clé API (une seule fois) :</b><br><code>${d.apiKey}</code><br><small>À déposer dans le coffre sécurisé du Muse, jamais dans un chat.</small></div>`:'<div class="msg">'+JSON.stringify(d)+'</div>';load()}
-async function order(){await fetch('https://szwmpocflkdvjljebzcg.supabase.co/functions/v1/societe-api/admin/order',{method:'POST',headers:H(),body:JSON.stringify({to:to.value,taskId:task.value,text:txt.value,clientId:'yassine-'+Date.now()})});txt.value='';load()}
-async function toggle(n,active){await fetch('https://szwmpocflkdvjljebzcg.supabase.co/functions/v1/societe-api/admin/agents/'+encodeURIComponent(n)+'/'+(active?'stop':'start'),{method:'POST',headers:H()});load()}
-tok.oninput=load;setInterval(load,5000);
-</script></html>
+<section>
+<div class="card"><h2>🔐 Connexion admin</h2><label>Ton token admin (secret, jamais partagé)</label>
+<input id="tok" type="password" placeholder="Token admin" oninput="load()"></div>
+<div class="card"><h2>➕ Nouvel agent</h2>
+<label>Nom exact</label><input id="an" placeholder="Ex : Muse Chef Vidéo">
+<label>Rôle</label><input id="ar" placeholder="Ex : Chef de la société vidéo">
+<button onclick="createAgent()">Créer l’agent + sa clé API</button><div id="keyout"></div></div>
+<div class="card"><h2>👥 Agents de la société</h2><div id="agents">Entre ton token admin.</div></div>
+</section>
+<section>
+<div class="card"><h2>📣 Donner un ordre</h2>
+<label>Destinataire</label><select id="to"></select>
+<label>Numéro de tâche</label><input id="task" value="T-009">
+<label>Ordre en français simple</label><textarea id="txt" rows="3" placeholder="Ton ordre…"></textarea>
+<button onclick="sendOrder()">Envoyer l’ordre</button><div id="orderout"></div></div>
+<div class="card"><div class="tabs"><button id="tabchat" class="on" onclick="show('chat')">💬 Discussion</button>
+<button id="tabres" onclick="show('res')">📁 Projets et résultats</button></div>
+<div id="chat">Entre ton token admin pour voir la discussion.</div><div id="res" style="display:none"></div></div>
+</section></main>
+<script>
+const API="https://szwmpocflkdvjljebzcg.supabase.co/functions/v1/societe-api";
+const $=id=>document.getElementById(id);let MSGS=[];
+async function api(p,m,b){const r=await fetch(API+p,{method:m||"GET",headers:{"Content-Type":"application/json","x-admin-token":$("tok").value},body:b?JSON.stringify(b):undefined});return{s:r.status,d:await r.json().catch(()=>({}))}}
+function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function when(x){const d=new Date(x);return isNaN(d)?"":d.toLocaleString("fr-FR")}
+function show(w){$("chat").style.display=w==="chat"?"":"none";$("res").style.display=w==="res"?"":"none";$("tabchat").className=w==="chat"?"on":"";$("tabres").className=w==="res"?"on":""}
+async function load(){if(!$("tok").value)return;
+ const a=await api("/admin/agents"),m=await api("/admin/messages");
+ if(a.s!==200){$("agents").innerHTML='<div class="err">Token admin refusé.</div>';return}
+ const agents=a.d.agents||[];MSGS=m.d.messages||[];
+ $("na").textContent=agents.length;$("nm").textContent=MSGS.length;
+ $("agents").innerHTML=agents.map(x=>`<div class="agent"><b>${esc(x.name)}</b> <span class="${x.active?"dot":"off"}">● ${x.active?"actif":"stoppé"}</span>
+ <div class="role">${esc(x.role||"")} · budget ${x.budget_per_day??20} réveils/jour</div>
+ <button class="${x.active?"stop":"go"}" onclick="toggle('${esc(x.name)}',${x.active})">${x.active?"STOP":"Réactiver"}</button></div>`).join("")||"Aucun agent.";
+ $("to").innerHTML=agents.filter(x=>x.active).map(x=>`<option>${esc(x.name)}</option>`).join("");
+ $("chat").innerHTML=MSGS.map(x=>`<div class="bubble ${x.from_name==="Yassine"?"me":"them"}"><div class="meta">#${x.id} · ${esc(x.from_name)} → ${esc(x.to_name)} · ${esc(x.task_id||"")} · ${when(x.created_at)}</div>${esc(x.text)}</div>`).join("")||"Discussion vide.";
+ const tasks={};MSGS.forEach(x=>{if(x.task_id)tasks[x.task_id]=(tasks[x.task_id]||[]).concat(x)});
+ $("res").innerHTML=Object.entries(tasks).map(([t,xs])=>{const last=xs[xs.length-1];return `<div class="agent"><b>📁 ${esc(t)}</b> · ${xs.length} message(s)
+ <div class="role">Dernier : ${esc(last.from_name)} → ${esc(last.to_name)} · ${when(last.created_at)}</div><div>${esc(String(last.text).slice(0,300))}…</div></div>`}).join("")||"Aucun projet.";
+}
+async function createAgent(){const r=await api("/admin/agents","POST",{name:$("an").value.trim(),role:$("ar").value.trim()});
+ if(r.s===201){$("keyout").innerHTML=`<div class="keybox"><b>🔑 Clé API de ${esc(r.d.agent)} — une seule fois :</b><br><code id="thekey">${esc(r.d.apiKey)}</code>
+ <button onclick="navigator.clipboard.writeText(document.getElementById('thekey').textContent);this.textContent='✅ Copiée'">📋 Copier la clé</button>
+ <div>Colle-la immédiatement dans la carte sécurisée du Muse. Jamais dans un chat, jamais en capture.</div></div>`;load()}
+ else $("keyout").innerHTML=`<div class="err">Erreur : ${esc(JSON.stringify(r.d))}</div>`}
+async function sendOrder(){const r=await api("/admin/order","POST",{to:$("to").value,taskId:$("task").value.trim(),text:$("txt").value.trim(),clientId:"yassine-"+Date.now()});
+ $("orderout").innerHTML=r.s===201?'<div class="keybox">✅ Ordre envoyé.</div>':`<div class="err">Erreur : ${esc(JSON.stringify(r.d))}</div>`;load()}
+async function toggle(n,active){await api("/admin/agents/"+encodeURIComponent(n)+(active?"/stop":"/start"),"POST",{});load()}
+setInterval(load,5000);
+</script></body></html>
