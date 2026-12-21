@@ -48,12 +48,42 @@ header{background:linear-gradient(120deg,#7c3aed,#db2777 45%,#f97316 80%,#06b6d4
 @keyframes blink{50%{opacity:.25}}
 .miniav{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-weight:900;vertical-align:middle;margin-right:8px;border:2px solid #fff7}
 .legend{position:relative;z-index:3;font-size:13px;opacity:.95}
+
+.building{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#38bdf8 0,#818cf8 22%,#312e81 23%);border:3px solid #fbbf24;box-shadow:0 20px 50px #000a}
+.roof{background:linear-gradient(90deg,#7c3aed,#db2777,#f97316,#06b6d4);padding:16px;text-align:center;color:#fff}
+.roof h2{margin:0;font-size:26px;text-shadow:0 3px 8px #0008}.sign{display:inline-block;background:#111827cc;padding:6px 18px;border-radius:999px;font-weight:900;margin-top:6px}
+.voicebtn{width:auto;margin:8px auto 0;display:block;background:#111827}
+.floors{position:relative;padding:16px;background:linear-gradient(180deg,#312e81,#1e1b4b)}
+.rooms{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.room{position:relative;background:linear-gradient(180deg,#fef3c7,#fde68a 58%,#b45309 59%,#92400e);border:4px solid #78350f;border-radius:14px;min-height:250px;padding:10px;overflow:hidden;color:#1f2937;box-shadow:inset 0 0 0 3px #fff6}
+.room.chef{grid-column:1/-1;max-width:430px;margin:auto;width:100%;background:linear-gradient(180deg,#fce7f3,#fbcfe8 58%,#9d174d 59%,#831843)}
+.window{position:absolute;top:12px;right:12px;width:58px;height:58px;background:linear-gradient(135deg,#bae6fd,#38bdf8);border:4px solid #fff;border-radius:8px}
+.window:before,.window:after{content:"";position:absolute;background:#fff}.window:before{left:50%;top:0;width:3px;height:100%}.window:after{top:50%;left:0;height:3px;width:100%}
+.door{position:absolute;left:10px;bottom:0;width:42px;height:86px;background:linear-gradient(90deg,#92400e,#b45309);border:3px solid #451a03;border-bottom:0;border-radius:8px 8px 0 0}
+.door:after{content:"●";position:absolute;right:5px;top:42px;color:#fbbf24;font-size:12px}
+.plant{position:absolute;right:12px;bottom:8px;font-size:30px}.coffee{position:absolute;right:52px;bottom:52px;font-size:20px}
+.bubble2{position:relative;z-index:4;background:#fff;color:#111827;border-radius:16px;padding:8px 11px;font-size:13px;font-weight:700;max-width:88%;margin:2px auto 8px;box-shadow:0 6px 14px #0004;min-height:36px}
+.bubble2:after{content:"";position:absolute;left:50%;bottom:-9px;border:5px solid transparent;border-top-color:#fff}
+.person{position:relative;z-index:3;width:92px;margin:4px auto 0;text-align:center;cursor:pointer}
+.face{width:72px;height:72px;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px;border:4px solid #fff;box-shadow:0 8px 18px #0007}
+.face small{font-size:18px;line-height:1}.body{width:58px;height:42px;margin:-4px auto 0;border-radius:24px 24px 8px 8px;box-shadow:inset 0 -8px 0 #0003}
+.legs{font-size:20px;line-height:1}
+.rdesk{position:relative;z-index:2;height:34px;margin:-8px 34px 0;background:linear-gradient(180deg,#f59e0b,#92400e);border-radius:8px;box-shadow:0 10px 14px #0006}
+.rdesk:before{content:"💻";position:absolute;top:-26px;left:18%;transform:translateX(-50%);font-size:25px}
+.rchair{text-align:center;font-size:22px}
+.rname{font-weight:900;text-align:center;margin-top:2px}.rrole{font-size:12px;text-align:center;min-height:26px}
+.rstate{text-align:center}.room .stop,.room .go{display:block;margin:6px auto 0;font-size:16px;padding:9px 22px}
+.walking .person{animation:walk 2.4s ease-in-out infinite}
+@keyframes walk{0%,100%{transform:translate(0,0)}25%{transform:translate(-34px,-8px) rotate(-3deg)}50%{transform:translate(0,-16px)}75%{transform:translate(34px,-8px) rotate(3deg)}}
+.sleeping .person{opacity:.75;filter:grayscale(.35)}
+.zzz{position:absolute;top:64px;right:76px;font-size:20px;animation:blink 1.4s infinite}
+@media(max-width:560px){.rooms{grid-template-columns:1fr}.room.chef{max-width:none}}
 </style></head><body>
 <header><div><h1>🏢 Plateforme Société Muse</h1><div class="sub">Yassine donne l’ordre au Chef · les Muse discutent par clé API · zéro token sans tâche · jamais de boucle</div></div>
 <div class="stats"><div class="stat"><b id="na">–</b>agents</div><div class="stat"><b id="nm">–</b>messages</div></div></header>
-<div id="bureauWrap"><div class="office"><h2>🏢 Bureau vivant — tes Muse et leurs liaisons</h2>
-<div class="legend">🟢 travaille · 🟡 en attente · 🔴 stoppé · fil jaune animé = message récent avec le Chef</div>
-<svg id="wires"></svg><div class="desks" id="desks">Entre ton token admin pour voir le bureau.</div></div></div>
+<div id="bureauWrap"><div class="building"><div class="roof"><h2>🏢 Société Muse</h2><div class="sign">Bâtiment vivant · chacun son bureau · clique un Muse pour l'entendre</div>
+<button class="voicebtn" id="voicebtn" onclick="toggleVoice()">🔇 Voix OFF</button></div>
+<div class="floors"><svg id="wires"></svg><div class="rooms" id="desks">Entre ton token admin pour voir le bâtiment.</div></div></div></div>
 <main>
 <section>
 <div class="card"><h2>🔐 Connexion admin</h2><label>Ton token admin (secret, jamais partagé)</label>
@@ -94,6 +124,10 @@ function symbol(x){const t=((x.name||"")+" "+(x.role||"")).toLowerCase();
  return"✨"}
 function avatar(x,cls){const p=PALETTES[hashN(x.name)%PALETTES.length];
  return `<div class="${cls||"avatar"}" style="background:linear-gradient(135deg,${p[0]},${p[1]})">${initials(x.name)}<small>${symbol(x)}</small></div>`}
+let VOICE=false;
+function toggleVoice(){VOICE=!VOICE;$("voicebtn").textContent=VOICE?"🔊 Voix ON":"🔇 Voix OFF";if(!VOICE&&window.speechSynthesis)speechSynthesis.cancel()}
+function speak(el){if(!VOICE||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(el.dataset.say||"");u.lang="fr-FR";speechSynthesis.speak(u)}
+function short(t){t=String(t||"").replace(/https?:\/\/\S+/g,"fichier joint").trim();return t.length>90?t.slice(0,90)+"…":t}
 function renderOffice(agents){
  const recent=new Set(MSGS.slice(-10).flatMap(m=>[m.from_name,m.to_name]));
  const now=Date.now();
@@ -101,22 +135,31 @@ function renderOffice(agents){
  $("desks").innerHTML=sorted.map(x=>{
   const last=[...MSGS].reverse().find(m=>m.from_name===x.name||m.to_name===x.name);
   const fresh=last&&(now-new Date(last.created_at).getTime()<15*60000);
-  const state=!x.active?["🔴 stoppé","b-stop"]:fresh?["🟢 travaille","b-work"]:["🟡 en attente","b-wait"];
-  return `<div class="desk ${/chef/i.test(x.name)?"chef":""} ${fresh&&x.active?"working":""}" data-name="${esc(x.name)}" data-recent="${recent.has(x.name)?1:0}">
-  ${avatar(x)}<div class="table"></div><div class="chair">🪑</div>
-  <div class="dname">${esc(x.name)}</div><div class="drole">${esc(x.role||"")}</div>
-  <span class="badge ${state[1]}">${state[0]}</span>${fresh&&x.active?'<div class="typing">●●●</div>':""}
-  <br><button class="${x.active?"stop":"go"}" onclick="toggle('${esc(x.name)}',${x.active})">${x.active?"STOP":"Réactiver"}</button></div>`}).join("")||"Aucun agent.";
+  const work=fresh&&x.active;
+  const state=!x.active?["🔴 stoppé · repos","b-stop"]:work?["🟢 travaille","b-work"]:["🟡 en attente","b-wait"];
+  const say=!x.active?"Je suis stoppé, je me repose. Aucun tour à vide.":last?short(last.text):"J'attends une tâche du Chef.";
+  const pal=PALETTES[hashN(x.name)%PALETTES.length];
+  return `<div class="room ${/chef/i.test(x.name)?"chef":""} ${work?"walking":""} ${!x.active?"sleeping":""}" data-name="${esc(x.name)}" data-recent="${recent.has(x.name)&&x.active?1:0}">
+  <div class="window"></div><div class="door"></div><div class="plant">🪴</div><div class="coffee">☕</div>${!x.active?'<div class="zzz">💤</div>':""}
+  <div class="bubble2">💬 ${esc(say)}</div>
+  <div class="person" data-say="${esc(x.name+". "+say)}" onclick="speak(this)" title="Clique pour entendre">
+   <div class="face" style="background:linear-gradient(135deg,${pal[0]},${pal[1]})">${initials(x.name)}<small>${symbol(x)}</small></div>
+   <div class="body" style="background:linear-gradient(135deg,${pal[1]},${pal[0]})"></div><div class="legs">👖👟</div></div>
+  <div class="rdesk"></div><div class="rchair">🪑</div>
+  <div class="rname">${esc(x.name)}</div><div class="rrole">${esc(x.role||"")}</div>
+  <div class="rstate"><span class="badge ${state[1]}">${state[0]}</span>${work?'<div class="typing">●●● je marche vers le Chef</div>':""}</div>
+  <button class="${x.active?"stop":"go"}" onclick="toggleNow(this,'${esc(x.name)}',${x.active})">${x.active?"STOP":"Réactiver"}</button></div>`}).join("")||"Aucun agent.";
  drawWires();
 }
+async function toggleNow(btn,n,active){btn.disabled=true;btn.textContent=active?"STOP…":"Réactivation…";await toggle(n,active)}
 function drawWires(){
  const svg=$("wires"),box=svg.parentElement.getBoundingClientRect();
  svg.setAttribute("viewBox",`0 0 ${box.width} ${box.height}`);
- const chef=document.querySelector(".desk.chef .avatar");if(!chef){svg.innerHTML="";return}
+ const chef=document.querySelector(".room.chef .face");if(!chef){svg.innerHTML="";return}
  const c=chef.getBoundingClientRect(),cx=c.left-box.left+c.width/2,cy=c.top-box.top+c.height/2;
- svg.innerHTML=[...document.querySelectorAll(".desk:not(.chef) .avatar")].map(a=>{
-  const r=a.getBoundingClientRect(),x=r.left-box.left+r.width/2,y=r.top-box.top+r.height/2;
-  const rec=a.closest(".desk").dataset.recent==="1";
+ svg.innerHTML=[...document.querySelectorAll(".room:not(.chef)")].map(r=>{
+  const a=r.querySelector(".face"),b=a.getBoundingClientRect(),x=b.left-box.left+b.width/2,y=b.top-box.top+b.height/2;
+  const rec=r.dataset.recent==="1";
   return `<path class="wire ${rec?"":"idle"}" d="M ${cx} ${cy} Q ${(cx+x)/2} ${Math.min(cy,y)-30} ${x} ${y}"/>`}).join("");
 }
 addEventListener("resize",drawWires);
