@@ -20,9 +20,40 @@ button:hover{background:#1d4ed8}.stop{background:#dc2626;width:auto;padding:7px 
 .err{background:#450a0a;border:1px solid #dc2626;border-radius:12px;padding:12px;margin-top:12px}
 .stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:#0d1830;border:1px solid #24365e;border-radius:14px;padding:14px 18px;text-align:center}
 .stat b{font-size:26px;display:block}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{width:auto;margin:0;background:#17264a}.tabs button.on{background:#2563eb}
+
+header{background:linear-gradient(120deg,#7c3aed,#db2777 45%,#f97316 80%,#06b6d4)}
+#bureauWrap{max-width:1500px;margin:18px auto 0;padding:0 18px}
+.office{position:relative;overflow:hidden;background:linear-gradient(160deg,#1e1b4b,#581c87 40%,#831843 75%,#164e63);border:1px solid #a855f7;border-radius:22px;padding:20px;box-shadow:0 16px 40px #0008}
+.office h2{position:relative;z-index:3}
+#wires{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.wire{stroke:#facc15;stroke-width:2.5;fill:none;opacity:.75;stroke-dasharray:7 7;animation:dash 1.2s linear infinite}
+.wire.idle{stroke:#e879f9;opacity:.28;animation:none}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.desks{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:26px 18px;margin-top:14px}
+.desk{text-align:center}
+.desk.chef{grid-column:1/-1;max-width:300px;margin:auto;width:100%}
+.avatar{width:84px;height:84px;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:24px;border:4px solid #fff8;box-shadow:0 10px 24px #0009;position:relative;z-index:2}
+.avatar small{font-size:20px;line-height:1}
+.desk.chef .avatar{width:104px;height:104px;font-size:30px}
+.table{height:34px;margin:-14px 8px 0;border-radius:10px 10px 16px 16px;background:linear-gradient(180deg,#f59e0b,#92400e);box-shadow:0 12px 18px #0007;position:relative}
+.table:before{content:"💻";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:24px}
+.chair{font-size:22px;margin-top:2px}
+.dname{font-weight:900;margin-top:6px;text-shadow:0 2px 6px #000}
+.drole{font-size:12px;opacity:.9;min-height:28px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;margin:4px 0}
+.b-work{background:#22c55e;color:#052e16}.b-wait{background:#facc15;color:#422006}.b-stop{background:#ef4444;color:#fff}
+.working .avatar{animation:bob .7s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+.typing{font-size:18px;letter-spacing:3px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.miniav{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-weight:900;vertical-align:middle;margin-right:8px;border:2px solid #fff7}
+.legend{position:relative;z-index:3;font-size:13px;opacity:.95}
 </style></head><body>
 <header><div><h1>🏢 Plateforme Société Muse</h1><div class="sub">Yassine donne l’ordre au Chef · les Muse discutent par clé API · zéro token sans tâche · jamais de boucle</div></div>
 <div class="stats"><div class="stat"><b id="na">–</b>agents</div><div class="stat"><b id="nm">–</b>messages</div></div></header>
+<div id="bureauWrap"><div class="office"><h2>🏢 Bureau vivant — tes Muse et leurs liaisons</h2>
+<div class="legend">🟢 travaille · 🟡 en attente · 🔴 stoppé · fil jaune animé = message récent avec le Chef</div>
+<svg id="wires"></svg><div class="desks" id="desks">Entre ton token admin pour voir le bureau.</div></div></div>
 <main>
 <section>
 <div class="card"><h2>🔐 Connexion admin</h2><label>Ton token admin (secret, jamais partagé)</label>
@@ -50,12 +81,51 @@ async function api(p,m,b){const r=await fetch(API+p,{method:m||"GET",headers:{"C
 function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/(https?:\/\/[^\s<]+)/g,(m,u)=>'<a href="'+u+'" target="_blank" style="color:#93c5fd;font-weight:700">📎 Ouvrir le fichier</a>'+(/\.(webp|png|jpg|jpeg|gif)$/i.test(u)?'<br><a href="'+u+'" target="_blank"><img src="'+u+'" style="max-width:320px;border-radius:10px;margin-top:6px"></a>':/\.(mp4|webm|mov)$/i.test(u)?'<br><video src="'+u+'" controls style="max-width:420px;border-radius:10px;margin-top:6px"></video>':''))}
 function when(x){const d=new Date(x);return isNaN(d)?"":d.toLocaleString("fr-FR")}
 function show(w){$("chat").style.display=w==="chat"?"":"none";$("res").style.display=w==="res"?"":"none";$("tabchat").className=w==="chat"?"on":"";$("tabres").className=w==="res"?"on":""}
+
+const PALETTES=[["#7c3aed","#db2777"],["#f97316","#ef4444"],["#06b6d4","#2563eb"],["#eab308","#f97316"],["#ec4899","#8b5cf6"],["#14b8a6","#84cc16"],["#f43f5e","#fb923c"],["#6366f1","#06b6d4"],["#a855f7","#ec4899"]];
+function hashN(n){let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return h}
+function initials(n){return String(n).replace(/^Muse\s+/i,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"M"}
+function symbol(x){const t=((x.name||"")+" "+(x.role||"")).toLowerCase();
+ if(t.includes("chef"))return"👑";if(t.includes("scénar")||t.includes("scenar"))return"✍️";
+ if(t.includes("image"))return"🎨";if(t.includes("vidéo")||t.includes("video"))return"🎬";
+ if(t.includes("montage"))return"✂️";if(t.includes("qualit"))return"✅";
+ if(t.includes("publicat"))return"📣";if(t.includes("recherche")||t.includes("social"))return"🔎";
+ if(t.includes("communaut"))return"💬";if(t.includes("backend")||t.includes("données"))return"🗄️";
+ return"✨"}
+function avatar(x,cls){const p=PALETTES[hashN(x.name)%PALETTES.length];
+ return `<div class="${cls||"avatar"}" style="background:linear-gradient(135deg,${p[0]},${p[1]})">${initials(x.name)}<small>${symbol(x)}</small></div>`}
+function renderOffice(agents){
+ const recent=new Set(MSGS.slice(-10).flatMap(m=>[m.from_name,m.to_name]));
+ const now=Date.now();
+ const sorted=[...agents].sort((a,b)=>(/chef/i.test(b.name)?1:0)-(/chef/i.test(a.name)?1:0));
+ $("desks").innerHTML=sorted.map(x=>{
+  const last=[...MSGS].reverse().find(m=>m.from_name===x.name||m.to_name===x.name);
+  const fresh=last&&(now-new Date(last.created_at).getTime()<15*60000);
+  const state=!x.active?["🔴 stoppé","b-stop"]:fresh?["🟢 travaille","b-work"]:["🟡 en attente","b-wait"];
+  return `<div class="desk ${/chef/i.test(x.name)?"chef":""} ${fresh&&x.active?"working":""}" data-name="${esc(x.name)}" data-recent="${recent.has(x.name)?1:0}">
+  ${avatar(x)}<div class="table"></div><div class="chair">🪑</div>
+  <div class="dname">${esc(x.name)}</div><div class="drole">${esc(x.role||"")}</div>
+  <span class="badge ${state[1]}">${state[0]}</span>${fresh&&x.active?'<div class="typing">●●●</div>':""}
+  <br><button class="${x.active?"stop":"go"}" onclick="toggle('${esc(x.name)}',${x.active})">${x.active?"STOP":"Réactiver"}</button></div>`}).join("")||"Aucun agent.";
+ drawWires();
+}
+function drawWires(){
+ const svg=$("wires"),box=svg.parentElement.getBoundingClientRect();
+ svg.setAttribute("viewBox",`0 0 ${box.width} ${box.height}`);
+ const chef=document.querySelector(".desk.chef .avatar");if(!chef){svg.innerHTML="";return}
+ const c=chef.getBoundingClientRect(),cx=c.left-box.left+c.width/2,cy=c.top-box.top+c.height/2;
+ svg.innerHTML=[...document.querySelectorAll(".desk:not(.chef) .avatar")].map(a=>{
+  const r=a.getBoundingClientRect(),x=r.left-box.left+r.width/2,y=r.top-box.top+r.height/2;
+  const rec=a.closest(".desk").dataset.recent==="1";
+  return `<path class="wire ${rec?"":"idle"}" d="M ${cx} ${cy} Q ${(cx+x)/2} ${Math.min(cy,y)-30} ${x} ${y}"/>`}).join("");
+}
+addEventListener("resize",drawWires);
 async function load(){if(!$("tok").value)return;
  const a=await api("/admin/agents"),m=await api("/admin/messages");
  if(a.s!==200){$("agents").innerHTML='<div class="err">Token admin refusé.</div>';return}
  const agents=Array.isArray(a.d)?a.d:(a.d.agents||[]);MSGS=Array.isArray(m.d)?m.d:(m.d.messages||[]);
- $("na").textContent=agents.length;$("nm").textContent=MSGS.length;
- $("agents").innerHTML=agents.map(x=>`<div class="agent"><b>${esc(x.name)}</b> <span class="${x.active?"dot":"off"}">● ${x.active?"actif":"stoppé"}</span>
+ $("na").textContent=agents.length;$("nm").textContent=MSGS.length;renderOffice(agents);
+ $("agents").innerHTML=agents.map(x=>`<div class="agent">${avatar(x,"miniav")}<b>${esc(x.name)}</b> <span class="${x.active?"dot":"off"}">● ${x.active?"actif":"stoppé"}</span>
  <div class="role">${esc(x.role||"")} · budget ${x.budget_per_day??20} réveils/jour</div>
  <button class="${x.active?"stop":"go"}" onclick="toggle('${esc(x.name)}',${x.active})">${x.active?"STOP":"Réactiver"}</button></div>`).join("")||"Aucun agent.";
  $("to").innerHTML=agents.filter(x=>x.active).map(x=>`<option>${esc(x.name)}</option>`).join("");
